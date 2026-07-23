@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>a question for you</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Caveat:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --parchment: #f6ecdf;
+    --parchment-dark: #ead9bf;
+    --plum: #4a2036;
+    --plum-deep: #2e1223;
+    --wax: #a8293f;
+    --wax-dark: #7c1c2d;
+    --gold: #b8863b;
+    --gold-light: #d4ac6a;
+    --ink: #3a2a1e;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--plum-deep);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at top, #5c2a44 0%, var(--plum-deep) 70%);
+    padding: 24px;
+  }
+
+  .stage {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  /* ---------- Envelope ---------- */
+  .envelope-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .envelope-wrap.hidden { display: none; }
+
+  .envelope {
+    position: relative;
+    width: 320px;
+    max-width: 84vw;
+    aspect-ratio: 3 / 2;
+    background: var(--parchment-dark);
+    border-radius: 4px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    transition: transform 0.4s ease;
+  }
+  .envelope-wrap:hover .envelope { transform: translateY(-4px); }
+
+  .envelope::before, .envelope::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    width: 50%;
+    height: 100%;
+    background: var(--parchment);
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+  }
+  .envelope::after { left: 50%; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+
+  .seal {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 54px; height: 54px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, var(--wax) 0%, var(--wax-dark) 75%);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4), inset 0 -3px 6px rgba(0,0,0,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Fraunces', serif;
+    color: rgba(246,236,223,0.85);
+    font-size: 22px;
+    z-index: 2;
+  }
+
+  .prompt-text {
+    font-family: 'Caveat', cursive;
+    font-size: 26px;
+    color: var(--parchment);
+    opacity: 0.85;
+    text-align: center;
+  }
+
+  /* ---------- Shared card ---------- */
+  .card {
+    position: relative;
+    background: var(--parchment);
+    border-radius: 6px;
+    padding: 44px 34px 38px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+    text-align: center;
+    opacity: 0;
+    transform: translateY(30px) scale(0.96);
+    animation: rise 0.6s ease forwards;
+    background-image:
+      radial-gradient(circle at 20% 15%, rgba(184,134,59,0.06), transparent 40%),
+      radial-gradient(circle at 85% 85%, rgba(184,134,59,0.06), transparent 40%);
+  }
+  @keyframes rise { to { opacity: 1; transform: translateY(0) scale(1); } }
+  .card.hidden { display: none; }
+
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+
+  .headline {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: clamp(28px, 6vw, 40px);
+    color: var(--plum);
+    line-height: 1.15;
+    margin: 0 0 14px;
+  }
+
+  .subline {
+    font-size: 15px;
+    color: var(--ink);
+    opacity: 0.75;
+    max-width: 320px;
+    margin: 0 auto 30px;
+    line-height: 1.6;
+  }
+
+  .btn-row {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    min-height: 60px;
+  }
+
+  button {
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    font-size: 15px;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    padding: 14px 30px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .btn-yes, .btn-primary {
+    background: var(--plum);
+    color: var(--parchment);
+    box-shadow: 0 8px 18px rgba(74,32,54,0.35);
+  }
+  .btn-yes:hover, .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 22px rgba(74,32,54,0.4); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  .btn-no {
+    background: transparent;
+    color: var(--ink);
+    opacity: 0.55;
+    border: 1px solid rgba(58,42,30,0.3);
+    position: relative;
+  }
+
+  .footnote {
+    margin-top: 22px;
+    font-family: 'Caveat', cursive;
+    font-size: 18px;
+    color: var(--ink);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .footnote.show { opacity: 0.65; }
+
+  /* ---------- Form ---------- */
+  .field {
+    text-align: left;
+    margin-bottom: 18px;
+  }
+  .field label {
+    display: block;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .field input, .field textarea {
+    width: 100%;
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    color: var(--ink);
+    background: rgba(255,255,255,0.5);
+    border: 1px solid rgba(58,42,30,0.25);
+    border-radius: 8px;
+    padding: 11px 13px;
+    outline: none;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .field input:focus, .field textarea:focus {
+    border-color: var(--plum);
+    background: rgba(255,255,255,0.8);
+  }
+  .field textarea { resize: vertical; min-height: 64px; font-family: 'Inter', sans-serif; }
+  .field.initial input {
+    font-family: 'Caveat', cursive;
+    font-size: 26px;
+    text-align: center;
+  }
+  .hint {
+    font-size: 12px;
+    color: var(--ink);
+    opacity: 0.55;
+    margin-top: -10px;
+    margin-bottom: 20px;
+  }
+
+  /* ---------- Result (post-yes) ---------- */
+  .result { display: none; }
+  .result.show { display: block; }
+  .result .headline { color: var(--plum); }
+
+  .heart-field {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .heart {
+    position: absolute;
+    top: -40px;
+    font-size: 20px;
+    opacity: 0.9;
+    animation: fall linear forwards;
+  }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); opacity: 0.2; } }
+
+  /* ---------- Certificate ---------- */
+  .cert-outer {
+    max-width: 560px;
+  }
+  .certificate {
+    position: relative;
+    background: var(--parchment);
+    border-radius: 4px;
+    padding: 8px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+    animation: rise 0.6s ease forwards;
+  }
+  .certificate.hidden { display: none; }
+
+  .cert-inner {
+    border: 2px solid var(--gold);
+    outline: 1px solid var(--gold);
+    outline-offset: 6px;
+    border-radius: 3px;
+    padding: 38px 30px 32px;
+    text-align: center;
+    position: relative;
+  }
+
+  .cert-corner {
+    position: absolute;
+    width: 22px; height: 22px;
+    border: 2px solid var(--gold);
+  }
+  .cert-corner.tl { top: -8px; left: -8px; border-right: none; border-bottom: none; }
+  .cert-corner.tr { top: -8px; right: -8px; border-left: none; border-bottom: none; }
+  .cert-corner.bl { bottom: -8px; left: -8px; border-right: none; border-top: none; }
+  .cert-corner.br { bottom: -8px; right: -8px; border-left: none; border-top: none; }
+
+  .cert-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .cert-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: clamp(24px, 5.5vw, 32px);
+    color: var(--plum);
+    margin: 0 0 6px;
+  }
+  .cert-sub {
+    font-size: 12px;
+    color: var(--ink);
+    opacity: 0.55;
+    margin-bottom: 26px;
+    letter-spacing: 0.03em;
+  }
+
+  .cert-body {
+    font-size: 15.5px;
+    color: var(--ink);
+    line-height: 1.85;
+    text-align: left;
+    margin-bottom: 22px;
+  }
+  .cert-body .name-fill, .cert-body .pet-fill {
+    font-family: 'Caveat', cursive;
+    font-size: 20px;
+    color: var(--plum);
+    font-weight: 600;
+    padding: 0 2px;
+  }
+
+  .cert-promise {
+    font-family: 'Caveat', cursive;
+    font-size: 21px;
+    color: var(--plum);
+    line-height: 1.5;
+    border-left: 3px solid var(--gold-light);
+    padding: 4px 0 4px 16px;
+    margin: 0 0 24px;
+    text-align: left;
+  }
+
+  .cert-terms {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .cert-term {
+    flex: 1;
+    border-top: 1px solid rgba(184,134,59,0.4);
+    padding-top: 8px;
+  }
+  .cert-term-label {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+  .cert-term-value {
+    font-family: 'Fraunces', serif;
+    font-size: 15px;
+    color: var(--plum);
+  }
+
+  .cert-sign-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+  }
+  .cert-sign {
+    flex: 1;
+    text-align: center;
+  }
+  .cert-sign-value {
+    font-family: 'Caveat', cursive;
+    font-size: 30px;
+    color: var(--plum);
+    border-bottom: 1px solid rgba(58,42,30,0.4);
+    padding-bottom: 6px;
+    min-height: 38px;
+  }
+  .cert-sign-label {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+    opacity: 0.6;
+    margin-top: 6px;
+  }
+
+  .cert-seal-wrap {
+    display: flex;
+    justify-content: center;
+    margin: -8px 0 18px;
+  }
+  .mini-seal {
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, var(--wax) 0%, var(--wax-dark) 75%);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.35), inset 0 -3px 6px rgba(0,0,0,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Fraunces', serif;
+    color: rgba(246,236,223,0.85);
+    font-size: 18px;
+  }
+
+  .cert-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 26px;
+  }
+  .btn-secondary {
+    background: transparent;
+    color: var(--parchment);
+    border: 1px solid rgba(246,236,223,0.4);
+  }
+
+  @media print {
+    body * { visibility: hidden; }
+    .certificate, .certificate * { visibility: visible; }
+    .certificate {
+      position: fixed; inset: 0;
+      box-shadow: none;
+      transform: none;
+      opacity: 1;
+      margin: auto;
+      max-width: 560px;
+    }
+    .cert-actions { display: none; }
+    body { background: white; padding: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card, .certificate { animation: none; opacity: 1; transform: none; }
+    .heart { animation: none; display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <!-- STEP 1: Closed envelope -->
+  <div class="envelope-wrap" id="envelopeWrap">
+    <div class="envelope"><div class="seal">&#9825;</div></div>
+    <div class="prompt-text">click to open</div>
+  </div>
+
+  <!-- STEP 2: The question -->
+  <div class="card hidden" id="letter">
+    <div class="eyebrow">A question, officially delivered</div>
+    <h1 class="headline">Will you be<br>my boyfriend?</h1>
+    <p class="subline">No pressure. Just an honest question from someone who'd really like the answer to be yes.</p>
+    <div class="btn-row" id="btnRow">
+      <button class="btn-yes" id="yesBtn">Yes, obviously</button>
+      <button class="btn-no" id="noBtn">Let me think</button>
+    </div>
+    <div class="footnote" id="footnote">it's okay, take your time... but the button isn't going to make this easy on you</div>
+  </div>
+
+  <!-- STEP 3: Confirmation -->
+  <div class="card result" id="resultView">
+    <div class="eyebrow">Confirmed</div>
+    <h1 class="headline">It's official.</h1>
+    <p class="subline">You just made my whole week. One more thing before we celebrate properly &#8212; it needs to be notarized.</p>
+    <button class="btn-primary" id="toFormBtn">Make it official &#8594;</button>
+  </div>
+
+  <!-- STEP 4: Form -->
+  <div class="card hidden" id="formCard">
+    <div class="eyebrow">Certificate of Boyfriendship</div>
+    <h1 class="headline" style="font-size: clamp(22px, 5vw, 28px);">Fill this out. Carefully.</h1>
+    <p class="subline">This will be printed, framed, and referenced in every future argument.</p>
+
+    <div class="field">
+      <label for="hisName">Your full name</label>
+      <input type="text" id="hisName" placeholder="e.g. James Whitfield" required>
+    </div>
+
+    <div class="field">
+      <label for="petName">Preferred pet name</label>
+      <input type="text" id="petName" placeholder="e.g. Bug, Love, Captain">
+    </div>
+
+    <div class="field">
+      <label for="promise">What do you promise me?</label>
+      <textarea id="promise" placeholder="e.g. Good morning texts. Always saving me the last bite."></textarea>
+    </div>
+
+    <div class="field initial">
+      <label for="initial" style="text-align:center;">Sign here to make it binding</label>
+      <input type="text" id="initial" placeholder="type your initials">
+    </div>
+    <div class="hint">Duration: till infinity. Break-ups: not permitted. These terms are non-negotiable.</div>
+
+    <button class="btn-primary" id="generateBtn" disabled>Generate my certificate</button>
+  </div>
+
+  <!-- STEP 5: Certificate -->
+  <div class="cert-outer">
+    <div class="certificate hidden" id="certificate">
+      <div class="cert-inner">
+        <span class="cert-corner tl"></span><span class="cert-corner tr"></span>
+        <span class="cert-corner bl"></span><span class="cert-corner br"></span>
+
+        <div class="cert-eyebrow">Est. <span id="dateNow"></span></div>
+        <h2 class="cert-title">Certificate of Boyfriendship</h2>
+        <div class="cert-sub">Issued in duplicate &middot; one copy for each heart involved</div>
+
+        <div class="cert-seal-wrap"><div class="mini-seal">&#9825;</div></div>
+
+        <div class="cert-body">
+          This certifies that <span class="name-fill" id="certName">&mdash;</span>,
+          henceforth affectionately known as
+          <span class="pet-fill" id="certPet">&mdash;</span>,
+          has been formally and enthusiastically accepted into the position of
+          <strong>boyfriend</strong>, effective immediately and without probationary period.
+        </div>
+
+        <div class="cert-promise" id="certPromise">&ldquo;&mdash;&rdquo;</div>
+
+        <div class="cert-terms">
+          <div class="cert-term">
+            <div class="cert-term-label">Duration</div>
+            <div class="cert-term-value">Till infinity</div>
+          </div>
+          <div class="cert-term">
+            <div class="cert-term-label">Break-up clause</div>
+            <div class="cert-term-value">Not allowed</div>
+          </div>
+        </div>
+
+        <div class="cert-sign-row">
+          <div class="cert-sign">
+            <div class="cert-sign-value" id="certInitial">&mdash;</div>
+            <div class="cert-sign-label">Initialed by boyfriend</div>
+          </div>
+          <div class="cert-sign">
+            <div class="cert-sign-value" id="certDate2"></div>
+            <div class="cert-sign-label">Date</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cert-actions" id="certActions" style="display:none;">
+      <button class="btn-secondary" id="printBtn">Print / Save as PDF</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="heart-field" id="heartField"></div>
+
+<script>
+  const envelopeWrap = document.getElementById('envelopeWrap');
+  const letter = document.getElementById('letter');
+  const noBtn = document.getElementById('noBtn');
+  const yesBtn = document.getElementById('yesBtn');
+  const btnRow = document.getElementById('btnRow');
+  const footnote = document.getElementById('footnote');
+  const resultView = document.getElementById('resultView');
+  const toFormBtn = document.getElementById('toFormBtn');
+  const formCard = document.getElementById('formCard');
+  const certificate = document.getElementById('certificate');
+  const certActions = document.getElementById('certActions');
+  const heartField = document.getElementById('heartField');
+  const generateBtn = document.getElementById('generateBtn');
+
+  let dodgeCount = 0;
+  let noIsFloating = false;
+
+  // STEP 1 -> 2
+  envelopeWrap.addEventListener('click', () => {
+    envelopeWrap.classList.add('hidden');
+    letter.classList.remove('hidden');
+  });
+
+  // "No" button dodges
+  function dodge() {
+    dodgeCount++;
+    if (dodgeCount === 1) footnote.classList.add('show');
+
+    const btnRect = noBtn.getBoundingClientRect();
+    if (!noIsFloating) {
+      noBtn.style.position = 'fixed';
+      noIsFloating = true;
+    }
+    const margin = 20;
+    const maxX = window.innerWidth - btnRect.width - margin;
+    const maxY = window.innerHeight - btnRect.height - margin;
+    const newX = Math.min(Math.max(margin, Math.random() * maxX), maxX);
+    const newY = Math.min(Math.max(margin, Math.random() * maxY), maxY);
+    noBtn.style.left = newX + 'px';
+    noBtn.style.top = newY + 'px';
+    const scale = Math.max(0.6, 1 - dodgeCount * 0.04);
+    noBtn.style.transform = `scale(${scale})`;
+
+    if (dodgeCount >= 6) {
+      noBtn.textContent = "okay fine, you win";
+      noBtn.style.opacity = "0.3";
+    }
+  }
+  noBtn.addEventListener('mouseenter', dodge);
+  noBtn.addEventListener('click', (e) => { e.preventDefault(); dodge(); });
+  noBtn.addEventListener('touchstart', (e) => { e.preventDefault(); dodge(); });
+
+  function spawnHearts() {
+    const symbols = ['&#10084;&#65039;', '&#128149;', '&#10024;'];
+    for (let i = 0; i < 28; i++) {
+      setTimeout(() => {
+        const h = document.createElement('div');
+        h.className = 'heart';
+        h.innerHTML = symbols[Math.floor(Math.random() * symbols.length)];
+        h.style.left = Math.random() * 100 + 'vw';
+        h.style.animationDuration = (3 + Math.random() * 2.5) + 's';
+        h.style.fontSize = (16 + Math.random() * 18) + 'px';
+        heartField.appendChild(h);
+        setTimeout(() => h.remove(), 6000);
+      }, i * 90);
+    }
+  }
+
+  // STEP 2 -> 3
+  yesBtn.addEventListener('click', () => {
+    letter.classList.add('hidden');
+    resultView.classList.add('show');
+    spawnHearts();
+  });
+
+  // STEP 3 -> 4
+  toFormBtn.addEventListener('click', () => {
+    resultView.classList.remove('show');
+    formCard.classList.remove('hidden');
+  });
+
+  // Enable generate button once name + initial are filled
+  const hisName = document.getElementById('hisName');
+  const petName = document.getElementById('petName');
+  const promise = document.getElementById('promise');
+  const initial = document.getElementById('initial');
+
+  function checkFormValid() {
+    generateBtn.disabled = !(hisName.value.trim() && initial.value.trim());
+  }
+  [hisName, petName, promise, initial].forEach(el => el.addEventListener('input', checkFormValid));
+
+  // STEP 4 -> 5
+  generateBtn.addEventListener('click', () => {
+    document.getElementById('certName').textContent = hisName.value.trim();
+    document.getElementById('certPet').textContent = petName.value.trim() || 'the one and only';
+    document.getElementById('certPromise').textContent =
+      promise.value.trim() ? `"${promise.value.trim()}"` : `"To show up, every single day."`;
+    document.getElementById('certInitial').textContent = initial.value.trim();
+
+    const today = new Date();
+    const dateStr = today.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+    document.getElementById('dateNow').textContent = today.getFullYear();
+    document.getElementById('certDate2').textContent = dateStr;
+
+    formCard.classList.add('hidden');
+    certificate.classList.remove('hidden');
+    certActions.style.display = 'flex';
+    spawnHearts();
+  });
+
+  document.getElementById('printBtn').addEventListener('click', () => window.print());
+</script>
+
+</body>
+</html>
